@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RyuuMarket - Full Payment Otomatis</title>
+  <style>
+    body {margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#e5e7eb}
+    header {background:#020617;padding:20px;text-align:center}
+    header h1 {color:#22c55e;margin:0}
+    nav a {color:#e5e7eb;margin:0 10px;text-decoration:none;font-weight:bold}
+    .container {padding:20px;max-width:1100px;margin:auto}
+    .card {background:#020617;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    .grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+    button {background:#22c55e;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer}
+    button:hover {background:#16a34a}
+    input,select {width:100%;padding:10px;border-radius:6px;border:none;margin-top:8px}
+    footer {background:#020617;text-align:center;padding:15px;font-size:14px}
+    table {width:100%;border-collapse:collapse}
+    table, th, td {border:1px solid #334155}
+    th, td {padding:8px;text-align:left}
+    th {background:#1e293b}
+  </style>
+</head>
+<body>
+<header>
+  <h1>RyuuMarket</h1>
+  <p>Payment Hanya Melalui Via Qris</p>
+  <nav></nav>
+</header>
+
+<div class="container">
+
+  <!-- Form Pemesanan -->
+  <section id="order" class="card">
+    <h2>Form Pemesanan</h2>
+    <form id="orderForm">
+      <label>Nama</label>
+      <input id="nama" required>
+      
+      <label>Platform</label>
+      <select id="platform">
+        <option>TikTok Followers</option>
+        <option>Likes TikTok</option>
+        <option>Komentar Tiktok ( bebas request )</option>
+        <option>Views TikTok</option>
+        <option>Instagram Followers</option>
+        <option>Instagram Followers Indonesia</option>
+        <option>Likes Instagram</option>
+        <option>Likes Instagram Indonesia</option>
+        <option>Views Instagram</option>
+        <option>Member Channel/Grup Telegram ( non drop 30 hari )</option>
+        <option>Member Channel/Grup Telegram ( non drop 60 hari )</option>
+        <option>Reaction Channel/Grup Telegram</option>
+        <option>Views 5 Post Channel</option>
+        <option>Members Saluran WhatsApp</option>
+        <option>Reaction Saluran WhatsApp</option>
+        <option>Followers Facebook Profil/Page</option>
+        <option>Members Grup Facebook</option>
+        <option>Facebook Post Likes</option>
+      </select>
+      
+      <label>Username / Link</label>
+      <input id="target" required>
+      
+      <label>Jumlah</label>
+      <input id="jumlah" type="number" required>
+      
+      <label>Total Harga</label>
+      <input id="totalHarga" readonly>
+      
+      <label>Pembayaran</label>
+      <select id="paymentMethod">
+        <option>QRIS</option>
+      </select>
+      
+      <button type="submit">Bayar Sekarang</button>
+    </form>
+  </section>
+
+  <!-- Admin Panel -->
+  <section id="admin" class="card">
+    <h2>Admin Panel - Order Masuk</h2>
+    <table id="orderTable">
+      <tr>
+        <th>Nama</th>
+        <th>Platform</th>
+        <th>Target</th>
+        <th>Jumlah</th>
+        <th>Total Harga</th>
+        <th>Pembayaran</th>
+        <th>WA Admin</th>
+      </tr>
+    </table>
+  </section>
+
+</div>
+
+<footer>© 2026 RyuuMarket • Powered by GitHub Pages & Node.js Backend</footer>
+
+<script>
+// Harga per platform
+const hargaPerPlatform = {
+  "TikTok Followers": 50,
+  "Likes TikTok": 30,
+  "Komentar Tiktok ( bebas request )": 300,
+  "Views TikTok": 20,
+  "Instagram Followers": 60,
+  "Instagram Followers Indonesia": 70,
+  "Likes Instagram": 30,
+  "Likes Instagram Indonesia": 50,
+  "Views Instagram": 20,
+  "Member Channel/Grup Telegram ( non drop 30 hari )": 50,
+  "Member Channel/Grup Telegram ( non drop 60 hari )": 70,
+  "Reaction Channel/Grup Telegram": 30,
+  "Views 5 Post Channel": 30,
+  "Members Saluran WhatsApp": 80,
+  "Reaction Saluran WhatsApp": 40,
+  "Followers Facebook Profil/Page": 50,
+  "Members Grup Facebook": 60,
+  "Facebook Post Likes": 40,
+};
+
+// Elemen form
+const orderForm = document.getElementById('orderForm');
+const orderTable = document.getElementById('orderTable');
+const jumlahInput = document.getElementById('jumlah');
+const platformInput = document.getElementById('platform');
+const totalHargaInput = document.getElementById('totalHarga');
+
+// Update total harga otomatis
+function updateTotalHarga() {
+  const jumlah = parseInt(jumlahInput.value) || 0;
+  const platform = platformInput.value;
+  const harga = hargaPerPlatform[platform] || 0;
+  totalHargaInput.value = jumlah * harga;
+}
+jumlahInput.addEventListener('input', updateTotalHarga);
+platformInput.addEventListener('change', updateTotalHarga);
+updateTotalHarga();
+
+// Fungsi kirim WA
+function kirimWA(order) {
+  const adminNumber = '6285213184385'; // ganti dengan nomor admin
+  const message = `Order Baru\n\n` +
+                  `Nama: ${order.nama}\n` +
+                  `Platform: ${order.platform}\n` +
+                  `Target: ${order.target}\n` +
+                  `Jumlah: ${order.jumlah}\n` +
+                  `Total Harga: ${order.totalHarga}\n` +
+                  `Metode Pembayaran: ${order.paymentMethod}`;
+  const url = `https://wa.me/${adminNumber}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+// Load orders di tabel
+function loadOrders() {
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  orderTable.innerHTML = '<tr><th>Nama</th><th>Platform</th><th>Target</th><th>Jumlah</th><th>Total Harga</th><th>Pembayaran</th><th>WA Admin</th></tr>';
+
+  for (let o of orders) {
+    const row = orderTable.insertRow();
+    row.insertCell(0).innerText = o.nama;
+    row.insertCell(1).innerText = o.platform;
+    row.insertCell(2).innerText = o.target;
+    row.insertCell(3).innerText = o.jumlah;
+    row.insertCell(4).innerText = o.totalHarga;
+    row.insertCell(5).innerText = o.paymentMethod;
+
+    const waCell = row.insertCell(6);
+    const waBtn = document.createElement('button');
+    waBtn.innerText = 'Kirim WA';
+    waBtn.onclick = () => kirimWA(o);
+    waCell.appendChild(waBtn);
+  }
+
+  localStorage.setItem('orders', JSON.stringify(orders));
+}
+
+// Submit order - langsung kirim WA
+orderForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  const order = {
+    id: 'order_' + Date.now(),
+    nama: document.getElementById('nama').value,
+    platform: document.getElementById('platform').value,
+    target: document.getElementById('target').value,
+    jumlah: document.getElementById('jumlah').value,
+    totalHarga: totalHargaInput.value,
+    paymentMethod: document.getElementById('paymentMethod').value
+  };
+
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  orders.push(order);
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  loadOrders();
+
+  // Langsung kirim WA ke admin
+  kirimWA(order);
+
+  // Reset form
+  orderForm.reset();
+  updateTotalHarga();
+});
+
+// Load awal
+loadOrders();
+</script>
+</body>
+</html>
